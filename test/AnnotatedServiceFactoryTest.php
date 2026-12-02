@@ -8,8 +8,10 @@ use Doctrine\Common\Annotations\Reader;
 use Dot\AnnotatedServices\Annotation\Inject;
 use Dot\AnnotatedServices\Exception\RuntimeException;
 use Dot\AnnotatedServices\Factory\AnnotatedServiceFactory as Subject;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -20,19 +22,20 @@ use ReflectionMethod;
 
 use function get_class;
 
+#[AllowMockObjectsWithoutExpectations]
 class AnnotatedServiceFactoryTest extends TestCase
 {
-    private MockObject&ContainerInterface $container;
+    private Stub&ContainerInterface $container;
     private MockObject&Subject $subject;
-    private MockObject&Reader $annotationReader;
+    private Stub&Reader $annotationReader;
 
     /**
      * @throws Exception
      */
     public function setUp(): void
     {
-        $this->container        = $this->createMock(ContainerInterface::class);
-        $this->annotationReader = $this->createMock(Reader::class);
+        $this->container        = $this->createStub(ContainerInterface::class);
+        $this->annotationReader = $this->createStub(Reader::class);
         $this->subject          = $this->createPartialMock(Subject::class, [
             'createAnnotationReader',
             'getReflectionClass',
@@ -63,8 +66,7 @@ class AnnotatedServiceFactoryTest extends TestCase
     public function testReturnServiceWithNoDependencies()
     {
         $requestedName = TestClass::class;
-        $this->getMockBuilder($requestedName)->allowMockingUnknownTypes()->getMock();
-        $refClass = $this->createMock(ReflectionClass::class);
+        $refClass      = $this->createStub(ReflectionClass::class);
 
         $refClass->method('getConstructor')->willReturn(null);
         $refClass->method('getMethods')->willReturn([]);
@@ -88,10 +90,9 @@ class AnnotatedServiceFactoryTest extends TestCase
      */
     public function testThrowsExceptionAnnotationNotFound()
     {
-        $requestedName = TestClass::class;
-        $this->getMockBuilder($requestedName)->allowMockingUnknownTypes()->getMock();
-        $refClass       = $this->createMock(ReflectionClass::class);
-        $refConstructor = $this->createMock(ReflectionMethod::class);
+        $requestedName  = TestClass::class;
+        $refClass       = $this->createStub(ReflectionClass::class);
+        $refConstructor = $this->createStub(ReflectionMethod::class);
 
         $refClass->method('getConstructor')->willReturn($refConstructor);
         $refConstructor->method('getNumberOfRequiredParameters')->willReturn(100);
@@ -120,10 +121,9 @@ class AnnotatedServiceFactoryTest extends TestCase
      */
     public function testReturnService()
     {
-        $requestedName = TestClass::class;
-        $this->getMockBuilder($requestedName)->allowMockingUnknownTypes()->getMock();
-        $refClass       = $this->createMock(ReflectionClass::class);
-        $refConstructor = $this->createMock(ReflectionMethod::class);
+        $requestedName  = TestClass::class;
+        $refClass       = $this->createStub(ReflectionClass::class);
+        $refConstructor = $this->createStub(ReflectionMethod::class);
 
         $refClass->method('getConstructor')->willReturn($refConstructor);
         $refClass->method('getMethods')->willReturn([]);

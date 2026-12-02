@@ -20,7 +20,7 @@
         "service-manager"
     ],
     "require": {
-        "php": "~8.2.0 || ~8.3.0 || ~8.4.0 || ~8.5.0",
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0 || ~8.6.0",
         "doctrine/annotations": "^1.14.3",
         "doctrine/cache": "^1.12.1 || ^2.1.1",
         "doctrine/orm" : "^2.20",
@@ -30,7 +30,7 @@
         "laminas/laminas-coding-standard": "^3.0",
         "phpstan/phpstan": "^2.1",
         "phpstan/phpstan-phpunit": "^2.0",
-        "phpunit/phpunit": "^10.5.9"
+        "phpunit/phpunit": "^12.5.22"
     },
     "autoload": {
         "psr-4": {

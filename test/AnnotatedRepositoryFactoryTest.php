@@ -11,8 +11,10 @@ use Dot\AnnotatedServices\Annotation\Entity;
 use Dot\AnnotatedServices\Exception\RuntimeException;
 use Dot\AnnotatedServices\Factory\AnnotatedRepositoryFactory as Subject;
 //use DotTest\AnnotatedServices\TestClass;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
@@ -21,11 +23,12 @@ use ReflectionException;
 
 use function get_class;
 
+#[AllowMockObjectsWithoutExpectations]
 class AnnotatedRepositoryFactoryTest extends TestCase
 {
     private MockObject&ContainerInterface $container;
     private MockObject&Subject $subject;
-    private MockObject&Reader $annotationReader;
+    private Stub&Reader $annotationReader;
 
     /**
      * @throws Exception
@@ -33,7 +36,7 @@ class AnnotatedRepositoryFactoryTest extends TestCase
     public function setUp(): void
     {
         $this->container        = $this->createMock(ContainerInterface::class);
-        $this->annotationReader = $this->createMock(Reader::class);
+        $this->annotationReader = $this->createStub(Reader::class);
         $this->subject          = $this->createPartialMock(Subject::class, ['createAnnotationReader']);
     }
 
@@ -60,8 +63,6 @@ class AnnotatedRepositoryFactoryTest extends TestCase
     {
         $requestedName = TestClass::class;
 
-        $this->getMockBuilder($requestedName)->getMock();
-
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage(RuntimeException::doesNotExtend(EntityRepository::class)->getMessage());
         $this->subject->__invoke($this->container, $requestedName);
@@ -75,7 +76,7 @@ class AnnotatedRepositoryFactoryTest extends TestCase
      */
     public function testCreateObjectThrowsExceptionAnnotationNotFound()
     {
-        $repository = $this->createMock(EntityRepository::class);
+        $repository = $this->createStub(EntityRepository::class);
         $this->annotationReader->method('getClassAnnotation')->willReturn(null);
 
         $this->subject->method('createAnnotationReader')->willReturn($this->annotationReader);
@@ -98,9 +99,9 @@ class AnnotatedRepositoryFactoryTest extends TestCase
      */
     public function testCreateObjectReturnsEntityRepository()
     {
-        $repository    = $this->createMock(EntityRepository::class);
+        $repository    = $this->createStub(EntityRepository::class);
         $annotation    = new Entity('test');
-        $entityManager = $this->createMock(EntityManagerInterface::class);
+        $entityManager = $this->createStub(EntityManagerInterface::class);
 
         $entityManager->method('getRepository')->willReturn($repository);
 
